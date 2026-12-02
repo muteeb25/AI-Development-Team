@@ -1,6 +1,12 @@
 # AI Development Team Agent
 
 You describe a Python program, and a team of AI agents plans it, writes it and reviews it. You can watch progress live, read the files, request revisions and download the result as a `.zip`.
+![Alt text description](images\Screenshot 2026-12-02 192739.png")
+
+## Live Links
+
+- **Frontend:** [https://your-frontend-url.com](https://ai-development-team-ten.vercel.app/)
+- **Backend API:** [https://your-backend-url.com](https://ai-development-team-production-46829007.up.railway.app/) (Swagger docs at `/docs`)
 
 ## What it is for
 
