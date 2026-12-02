@@ -1,7 +1,7 @@
 # AI Development Team Agent
 
 You describe a Python program, and a team of AI agents plans it, writes it and reviews it. You can watch progress live, read the files, request revisions and download the result as a `.zip`.
-[images/Screenshot%202026-12-02%20192739.png]
+![Dashboard](images\Screenshot 2026-12-02 192739.png)
 
 ## Live Links
 
