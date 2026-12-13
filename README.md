@@ -5,8 +5,8 @@ You describe a Python program, and a team of AI agents plans it, writes it and r
 
 ## Live Links
 
-- **Frontend:** [https://your-frontend-url.com](https://ai-development-team-ten.vercel.app/)
-- **Backend API:** [https://your-backend-url.com](https://ai-development-team-production-46829007.up.railway.app/) (Swagger docs at `/docs`)
+- **Frontend:** [https://ai-development-team.com](https://ai-development-team-ten.vercel.app/)
+- **Backend API:** [https://backend-url.com](https://ai-development-team-production-46829007.up.railway.app/) (Swagger docs at `/docs`)
 
 ## What it is for
 
