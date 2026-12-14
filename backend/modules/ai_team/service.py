@@ -103,7 +103,9 @@ async def chat(message, parent_id=None):
 def progress(ns, task):
     # one LangGraph "tasks" event -> the progress events the browser shows
     started = "input" in task
-    if not ns:   # top-level graph: the query moving between supervisor and agents
+    if not ns:   # top-level graph: track the fixed planner/developer/reviewer flow
+        if task["name"] == "finish":
+            return []
         event = {"type": "agent", "name": task["name"], "status": "start" if started else "done"}
         if task["name"] == "reviewer" and not started:
             _, review = last_answer((task.get("result") or {}).get("messages", []), "reviewer")
