@@ -58,7 +58,8 @@ def build_team(model=None, docs_tools=()):
         [list_files, read_file, write_file, *docs_tools],
         name="developer",
         system_prompt=("You are a Python developer. Implement the plan by saving complete files "
-                       "with write_file. Before writing, decide the complete contents of every "
+                       "with write_file. Every call must include both a relative path and the "
+                       "complete content string. Before writing, decide the complete contents of every "
                        "file you need to change. Call write_file exactly once per file; never "
                        "rewrite a file or read it back just to verify your own write. Keep files "
                        "small (split large modules). After all writes, give a short summary and "

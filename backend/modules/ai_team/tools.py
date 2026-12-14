@@ -29,11 +29,16 @@ def read_file(path: str = "", *, config: RunnableConfig) -> str:
 
 
 @tool
-def write_file(content: str, path: str = "", *, config: RunnableConfig) -> str:
+def write_file(path: str = "", content: str | None = None, *, config: RunnableConfig) -> str:
     """Create a file or replace its entire contents. Use a relative path."""
+    missing = [name for name, value in (("path", path), ("content", content))
+               if value is None or value == ""]
+    if missing:
+        return f"Error: {', '.join(missing)} is required. Provide both the relative path and complete file contents."
+    content = content or ""
     files = run_files(config)
     p = PurePosixPath(path)
-    if not path or p.is_absolute() or ".." in p.parts:
+    if p.is_absolute() or ".." in p.parts:
         return "Error: use a relative path like calculator.py."
     if len(content) > MAX_CHARS:
         return f"Error: files must be under {MAX_CHARS} characters."
