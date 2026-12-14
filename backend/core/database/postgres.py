@@ -25,7 +25,9 @@ class Run(SQLModel, table=True):
 @cache  # connects on first use, so the offline tests never need a database
 def engine():
     url = os.getenv("DATABASE_URL") #.replace("postgresql://", "postgresql+psycopg://", 1)
-    e = create_engine(url)
+    # Hosted Postgres may close idle pooled connections while an AI run is active.
+    # Validate connections before reuse and recycle them periodically.
+    e = create_engine(url, pool_pre_ping=True, pool_recycle=300)
     SQLModel.metadata.create_all(e)  # creates the runs table if it doesn't exist
     return e
 

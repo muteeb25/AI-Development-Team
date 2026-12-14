@@ -21,13 +21,15 @@ def list_files(config: RunnableConfig) -> str:
 
 
 @tool
-def read_file(path: str, config: RunnableConfig) -> str:
+def read_file(path: str = "", *, config: RunnableConfig) -> str:
     """Read the latest text of a file, e.g. calculator.py."""
+    if not path:
+        return "Error: path is required. Call list_files first to choose a file."
     return run_files(config).get(path, "File not found.")
 
 
 @tool
-def write_file(path: str, content: str, config: RunnableConfig) -> str:
+def write_file(content: str, path: str = "", *, config: RunnableConfig) -> str:
     """Create a file or replace its entire contents. Use a relative path."""
     files = run_files(config)
     p = PurePosixPath(path)
