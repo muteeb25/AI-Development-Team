@@ -9,7 +9,8 @@ export function readRuns(): { runs: RunMeta[]; activeId: string | null } {
     if (!value || !Array.isArray(value.runs)) return { runs: [], activeId: null };
     const runs: RunMeta[] = value.runs.filter((r: RunMeta) => r && typeof r.id === "string" &&
       (r.parentId === null || typeof r.parentId === "string") && typeof r.title === "string" &&
-      typeof r.approved === "boolean" && typeof r.createdAt === "string");
+      typeof r.approved === "boolean" && typeof r.createdAt === "string")
+      .map((r: RunMeta) => ({ ...r, quickReply: r.quickReply === true }));
     return { runs, activeId: runs.some((r) => r.id === value.activeId) ? value.activeId : null };
   } catch { return { runs: [], activeId: null }; }
 }

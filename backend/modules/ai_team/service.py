@@ -1,8 +1,10 @@
 import io
 import logging
+import re
 import zipfile
 
 from fastapi import HTTPException
+from langchain_core.messages import AIMessage
 from sqlmodel import Session
 
 from core.database.postgres import Run, engine
@@ -93,7 +95,31 @@ def save(message, parent_id, files, result):
         return to_response(run)
 
 
+def quick_reply(message):
+    normalized = re.sub(r"[\s!?.,]+", " ", message.casefold()).strip()
+    if normalized in {"hi", "hello", "hey", "hey there", "hello there", "hi there", "hey team", "howdy"}:
+        return "Hi! Tell me what you’d like to build, and I’ll bring in the team when the task needs it."
+    if normalized in {"how are you", "how are you doing"}:
+        return "I’m ready to help. What would you like to build or change?"
+    if normalized in {"thanks", "thank you", "thanks a lot", "thx"}:
+        return "You’re welcome! What would you like to work on?"
+    if normalized in {"bye", "goodbye", "see you", "see you later"}:
+        return "Goodbye! Come back whenever you’re ready to build something."
+    if normalized in {"what can you do", "what can you do for me", "help"}:
+        return "I can plan, build, and review Python projects. Describe what you want to create or change."
+    return None
+
+
+def save_quick_reply(message, answer):
+    # Keep conversational replies as their own run instead of attaching them to
+    # a code project or copying that project's files into the chat.
+    return save(message, None, {}, {"messages": [AIMessage(content=answer)]})
+
+
 async def chat(message, parent_id=None):
+    answer = quick_reply(message)
+    if answer is not None:
+        return save_quick_reply(message, answer)
     messages, files, config = prepare(message, parent_id)
     team = await get_team()
     result = await team.ainvoke({"messages": messages}, config)   # no session open during the slow AI call
@@ -122,6 +148,16 @@ def progress(ns, task):
 
 
 def chat_stream(message, parent_id=None):
+    answer = quick_reply(message)
+    if answer is not None:
+        async def quick_events():
+            try:
+                yield {"type": "done", "run": save_quick_reply(message, answer)}
+            except Exception:
+                log.exception("Saving quick reply failed")
+                yield {"type": "error", "error": "The reply couldn’t be saved. Please try again."}
+        return quick_events()
+
     # runs before the response starts, so a missing parent is still a real 404
     messages, files, config = prepare(message, parent_id)
 

@@ -143,6 +143,8 @@ code, kbd, pre { font-family: var(--mono); }
 .run-id { display: inline-flex; align-items: center; gap: 2px; padding-left: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-soft); }
 .run-id code { font-size: 11.5px; color: var(--muted); }
 .run-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: start; }
+.run-body.quick-reply { grid-template-columns: minmax(0, 1fr); }
+.run-body.quick-reply .report { max-width: 900px; }
 .report { display: flex; flex-direction: column; gap: 12px; }
 .report-section { border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
 .report-section summary { cursor: pointer; padding: 14px 18px; font-weight: 600; font-size: 13px; list-style: none; display: flex; align-items: center; gap: 8px; }

@@ -1,8 +1,8 @@
 "use client";
 
-import { CircleCheck, CircleDashed, Download, GitCommitHorizontal, Repeat } from "lucide-react";
+import { CircleCheck, CircleDashed, Download, GitCommitHorizontal, MessageCircle, Repeat } from "lucide-react";
 import { downloadUrl } from "@/lib/api";
-import type { Project, Run } from "@/lib/contracts";
+import { isQuickReply, type Project, type Run } from "@/lib/contracts";
 import { CopyButton } from "./copy-button";
 import { FileViewer } from "./file-viewer";
 import { Markdown } from "./markdown";
@@ -19,6 +19,7 @@ function Section({ title, body, empty, open = true }: { title: string; body: str
 export function RunView({ run, project, select }: { run: Run; project?: Project; select: (id: string) => void }) {
   const versions = project?.versions ?? [];
   const fileCount = Object.keys(run.files).length;
+  const quickReply = isQuickReply(run);
 
   return <article className="run" data-enter>
     <header className="run-header">
@@ -29,28 +30,30 @@ export function RunView({ run, project, select }: { run: Run; project?: Project;
       </nav>}
       <h1>{run.message}</h1>
       <div className="run-meta">
-        {run.approved
+        {quickReply
+          ? <span className="badge ok"><MessageCircle size={14} /> Answered directly</span>
+          : run.approved
           ? <span className="badge ok"><CircleCheck size={14} /> Approved by reviewer</span>
           : <span className="badge draft"><CircleDashed size={14} /> Draft: not approved</span>}
-        <span><Repeat size={13} aria-hidden /> {run.attempts} developer {run.attempts === 1 ? "pass" : "passes"}</span>
+        {!quickReply && <span><Repeat size={13} aria-hidden /> {run.attempts} developer {run.attempts === 1 ? "pass" : "passes"}</span>}
         <span>{fileCount} {fileCount === 1 ? "file" : "files"}</span>
         <span>{formatDate(run.createdAt)}</span>
       </div>
       <div className="run-actions">
-        {fileCount > 0
+        {!quickReply && (fileCount > 0
           ? <a className="primary-button" href={downloadUrl(run.id)} download><Download size={15} /> Download .zip</a>
-          : <span className="primary-button" aria-disabled="true"><Download size={15} /> No files to download</span>}
+          : <span className="primary-button" aria-disabled="true"><Download size={15} /> No files to download</span>)}
         <span className="run-id"><code>{run.id}</code><CopyButton text={run.id} label="Copy run ID" /></span>
       </div>
     </header>
 
-    <div className="run-body">
+      <div className={`run-body ${quickReply ? "quick-reply" : ""}`}>
       <div className="report">
         <Section title="Summary" body={run.answer} empty="The supervisor didn’t write a summary." />
-        <Section title="Plan" body={run.plan} empty="No plan this time. For small revisions the supervisor can skip the planner." open={!!run.plan.trim()} />
-        <Section title="Review" body={run.review} empty="The reviewer didn’t reply in this run." />
+          {!quickReply && <Section title="Plan" body={run.plan} empty="No plan this time. For small revisions the supervisor can skip the planner." open={!!run.plan.trim()} />}
+          {!quickReply && <Section title="Review" body={run.review} empty="The reviewer didn’t reply in this run." />}
       </div>
-      <FileViewer key={run.id} files={run.files} />
+        {!quickReply && <FileViewer key={run.id} files={run.files} />}
     </div>
   </article>;
 }

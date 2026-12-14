@@ -19,7 +19,10 @@ export function parseEvents(buffer: string): { events: Record<string, unknown>[]
 }
 
 // What this browser remembers about a run (the sidebar). The full run lives in Postgres.
-export type RunMeta = { id: string; parentId: string | null; title: string; approved: boolean; createdAt: string };
+export type RunMeta = { id: string; parentId: string | null; title: string; approved: boolean; quickReply: boolean; createdAt: string };
+
+export const isQuickReply = (run: Pick<Run, "attempts" | "plan" | "review" | "files">) =>
+  run.attempts === 0 && !run.plan.trim() && !run.review.trim() && Object.keys(run.files).length === 0;
 
 const record = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const text = (v: unknown): v is string => typeof v === "string";
@@ -40,7 +43,8 @@ export function parseRun(value: unknown): Run {
 }
 
 export const toMeta = (run: Run): RunMeta => ({
-  id: run.id, parentId: run.parentId, title: run.message.slice(0, 80), approved: run.approved, createdAt: run.createdAt,
+  id: run.id, parentId: run.parentId, title: run.message.slice(0, 80), approved: run.approved,
+  quickReply: isQuickReply(run), createdAt: run.createdAt,
 });
 
 // Group runs into projects by following parent_id up to the oldest run this browser knows.

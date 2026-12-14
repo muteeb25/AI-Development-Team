@@ -33,10 +33,10 @@ export function Sidebar({ projects, activeId, ready, storageError, select, newPr
               {project.versions.map((v, i) => <li key={v.id}>
                 <button className={`version ${v.id === activeId ? "active" : ""}`} aria-current={v.id === activeId ? "page" : undefined}
                   onClick={() => select(v.id)} title={v.title}>
-                  <span className={`dot ${v.approved ? "ok" : "draft"}`} aria-hidden />
+                  <span className={`dot ${v.quickReply || v.approved ? "ok" : "draft"}`} aria-hidden />
                   <span className="version-number">v{i + 1}</span>
                   <span className="version-title">{v.title}</span>
-                  <span className="sr-only">{v.approved ? "approved" : "draft"}</span>
+                  <span className="sr-only">{v.quickReply ? "answered" : v.approved ? "approved" : "draft"}</span>
                 </button>
               </li>)}
             </ol>
