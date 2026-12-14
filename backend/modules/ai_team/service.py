@@ -174,7 +174,14 @@ def chat_stream(message, parent_id=None):
                 elif not ns:
                     result = data   # final top-level state
             yield {"type": "done", "run": save(message, parent_id, files, result)}
-        except Exception:   # the 200 status is already sent, so report failure as an event
+        except Exception as exc:   # the 200 status is already sent, so report failure as an event
+            if getattr(exc, "status_code", None) == 429:
+                log.warning("The model provider rate-limited this run: %s", exc)
+                yield {
+                    "type": "error",
+                    "error": "The model provider has reached its usage limit. Wait for the limit to reset or change the model or plan.",
+                }
+                return
             log.exception("Streaming run failed")
             yield {"type": "error", "error": "The team couldn\u2019t finish this run. Check the FastAPI logs."}
 

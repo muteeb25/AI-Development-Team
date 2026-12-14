@@ -2,7 +2,7 @@ import os
 
 
 from langchain.agents import create_agent
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.runnables import RunnableConfig
 from langchain_openai import ChatOpenAI
 from langgraph.graph import END, START, MessagesState, StateGraph
@@ -94,15 +94,42 @@ def build_team(model=None, docs_tools=()):
 
     def run_agent(agent, name):
         async def invoke(state: MessagesState, config: RunnableConfig):
-            result = await agent.ainvoke({"messages": state["messages"]}, config)
-            new_messages = result["messages"][len(state["messages"]):]
-            named_messages = [
-                message.model_copy(update={"name": name})
-                if isinstance(message, AIMessage) and not message.name and not message.tool_calls
-                else message
-                for message in new_messages
+            request = next(
+                (message for message in reversed(state["messages"])
+                 if message.type == "human"),
+                None,
+            )
+            if request is None:
+                raise ValueError("The team needs a user request to start.")
+
+            # Each worker gets only the current task and the previous workers'
+            # short reports. Tool transcripts and older project chat stay out
+            # of later model calls; files remain available through the tools.
+            messages = [HumanMessage(content=request.content)]
+            if name != "planner":
+                _, plan = last_answer(state["messages"], "planner")
+                if plan:
+                    messages.append(AIMessage(name="planner", content=plan))
+            if name == "developer":
+                _, feedback = last_answer(state["messages"], "reviewer")
+                if feedback:
+                    messages.append(AIMessage(name="reviewer", content=feedback))
+            elif name == "reviewer":
+                _, implementation = last_answer(state["messages"], "developer")
+                if implementation:
+                    messages.append(AIMessage(name="developer", content=implementation))
+
+            result = await agent.ainvoke({"messages": messages}, config)
+            replies = [
+                message for message in result["messages"][len(messages):]
+                if isinstance(message, AIMessage) and not message.tool_calls
             ]
-            return {"messages": named_messages}
+            if not replies:
+                raise RuntimeError(f"The {name} agent did not return a final reply.")
+            reply = replies[-1]
+            if not reply.name:
+                reply = reply.model_copy(update={"name": name})
+            return {"messages": [reply]}
         return invoke
 
     graph.add_node("planner", run_agent(planner, "planner"))
