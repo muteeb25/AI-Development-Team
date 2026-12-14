@@ -80,6 +80,8 @@ def build_team(model=None, docs_tools=()):
         model=model,
         prompt=(
             "You manage a Python development team. You never write code yourself.\n"
+            "Route work using exactly these tools: handoff_to_planner, handoff_to_developer, "
+            "and handoff_to_reviewer. Do not invent or rename handoff tools.\n"
             "1. New request -> planner.\n"
             "2. After a plan -> developer.\n"
             "3. After the developer saves files -> reviewer.\n"
@@ -92,6 +94,7 @@ def build_team(model=None, docs_tools=()):
                "questions to the planner and pass on its answer; no developer or reviewer "
                "is needed for those." if docs_tools else "")
         ),
+        handoff_tool_prefix="handoff_to",
     ).compile()
 
 
